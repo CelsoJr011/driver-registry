@@ -1,0 +1,12 @@
+{
+  "name": "driver-registry",
+  "version": "1.0.0",
+  "description": "Driver and vehicle registry for a distribution center: documents, expiries and gate clearance",
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx serve ."
+  },
+  "author": "Celso de Azevedo Rodrigues Junior",
+  "license": "MIT"
+}

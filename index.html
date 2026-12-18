@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Driver and vehicle registry for a distribution center: documents, expiries and gate clearance. Fictional data.">
+  <meta name="color-scheme" content="light dark">
+  <title>Driver Registry · DC gate and document control</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230071e3'/%3E%3Cpath d='M7 20h12V11H7zM19 14h4l3 3v3h-7' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='11' cy='22' r='2' fill='white'/%3E%3Ccircle cx='22' cy='22' r='2' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#drivers">Skip to the list</a>
+
+  <!-- Glass navigation bar: the only "glass" on the page -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16V7h11v9M14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>
+        <span data-i18n="nav.brand">Driver Registry</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#drivers" data-i18n="nav.drivers">Drivers</a>
+        <a href="#expiries" data-i18n="nav.expiries">Expiries</a>
+      </nav>
+      <div class="segmented" role="group" data-i18n-aria="nav.language" aria-label="Language" id="lang-switch"></div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <p class="eyebrow" data-i18n="hero.eyebrow">Distribution center · Gate control</p>
+      <h1 data-i18n="hero.title">Every driver, every document, one place.</h1>
+      <p class="hero-sub" data-i18n="hero.subtitle"></p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="btn-new" type="button">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span data-i18n="hero.new">New driver</span>
+        </button>
+        <button class="btn-link" id="btn-export" type="button"><span data-i18n="hero.export">Export CSV</span> ›</button>
+      </div>
+    </section>
+
+    <!-- KPIs -->
+    <section class="kpis reveal" data-i18n-aria="kpi.label" aria-label="Registry summary">
+      <div class="kpi">
+        <p class="kpi-label" data-i18n="kpi.total"></p>
+        <p class="kpi-value roll" id="kpi-total">0</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label" data-i18n="kpi.cleared"></p>
+        <p class="kpi-value roll is-green" id="kpi-cleared">0</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label" data-i18n="kpi.pending"></p>
+        <p class="kpi-value roll is-red" id="kpi-pending">0</p>
+      </div>
+      <div class="kpi">
+        <p class="kpi-label" data-i18n="kpi.expiring"></p>
+        <p class="kpi-value roll is-orange" id="kpi-expiring">0</p>
+      </div>
+    </section>
+
+    <!-- Driver list -->
+    <section class="section alt" id="drivers">
+      <div class="section-inner reveal">
+        <div class="section-head">
+          <h2 data-i18n="list.title">Drivers</h2>
+          <p data-i18n="list.subtitle"></p>
+        </div>
+
+        <div class="toolbar">
+          <label class="search">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="search" autocomplete="off" data-i18n-placeholder="list.search" data-i18n-aria="list.search">
+          </label>
+          <select id="vehicle-filter" class="select" data-i18n-aria="list.vehicleFilter"></select>
+        </div>
+
+        <div class="chips" role="group" id="level-filter" data-i18n-aria="filter.label"></div>
+
+        <p class="count" id="list-count" aria-live="polite"></p>
+        <ul class="group-list" id="driver-list"></ul>
+        <p class="empty" id="list-empty" hidden data-i18n="list.empty"></p>
+      </div>
+    </section>
+
+    <!-- Expiries -->
+    <section class="section" id="expiries">
+      <div class="section-inner reveal">
+        <div class="section-head">
+          <h2 data-i18n="expiries.title">Coming up</h2>
+          <p data-i18n="expiries.subtitle"></p>
+        </div>
+        <ul class="group-list" id="expiry-list"></ul>
+        <p class="empty" id="expiry-empty" hidden data-i18n="expiries.empty"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p data-i18n="footer.note"></p>
+      <div class="footer-row">
+        <a href="https://github.com/CelsoJr011" data-i18n="footer.by">Built by Celso Junior</a>
+        <button class="btn btn-quiet btn-hold" id="btn-reset" type="button" data-i18n="footer.reset"></button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Driver detail (sheet) -->
+  <dialog class="sheet" id="detail" aria-labelledby="detail-name">
+    <div class="sheet-body" id="detail-body"></div>
+  </dialog>
+
+  <!-- Add / edit form -->
+  <dialog class="sheet sheet-form" id="form-dialog" aria-labelledby="form-title">
+    <form id="driver-form" novalidate>
+      <header class="sheet-head">
+        <button type="button" class="btn-link" data-close data-i18n="form.cancel">Cancel</button>
+        <h2 id="form-title"></h2>
+        <span class="sheet-head-spacer"></span>
+      </header>
+
+      <div class="form-scroll">
+        <fieldset>
+          <legend data-i18n="form.personal"></legend>
+          <div class="field span-2"><label for="f-name" data-i18n="form.name"></label><input id="f-name" name="name" autocomplete="off"></div>
+          <div class="field"><label for="f-cpf" data-i18n="form.cpf"></label><input id="f-cpf" name="cpf" inputmode="numeric" placeholder="000.000.000-00"></div>
+          <div class="field"><label for="f-rg" data-i18n="form.rg"></label><input id="f-rg" name="rg"></div>
+          <div class="field"><label for="f-cnhNumber" data-i18n="form.cnhNumber"></label><input id="f-cnhNumber" name="cnhNumber" inputmode="numeric" maxlength="11"></div>
+          <div class="field"><label for="f-cnhCategory" data-i18n="form.cnhCategory"></label><select id="f-cnhCategory" name="cnhCategory"></select></div>
+          <div class="field"><label for="f-phone" data-i18n="form.phone"></label><input id="f-phone" name="phone" inputmode="tel" placeholder="(19) 99999-9999"></div>
+          <div class="field"><label for="f-carrier" data-i18n="form.carrier"></label><input id="f-carrier" name="carrier" list="carrier-options"></div>
+          <div class="field span-2"><label for="f-bond" data-i18n="form.bond"></label><select id="f-bond" name="bond"></select></div>
+          <datalist id="carrier-options"></datalist>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="form.vehicle"></legend>
+          <div class="field"><label for="f-plate" data-i18n="form.plate"></label><input id="f-plate" name="plate" autocapitalize="characters" maxlength="8"><small class="hint" data-i18n="form.plateHint"></small></div>
+          <div class="field"><label for="f-vehicleType" data-i18n="form.vehicleType"></label><select id="f-vehicleType" name="vehicleType"></select></div>
+          <div class="field"><label for="f-brand" data-i18n="form.brand"></label><input id="f-brand" name="brand"></div>
+          <div class="field"><label for="f-model" data-i18n="form.model"></label><input id="f-model" name="model"></div>
+          <div class="field"><label for="f-year" data-i18n="form.year"></label><input id="f-year" name="year" type="number" inputmode="numeric" min="1980"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="form.documents"></legend>
+          <p class="hint span-2" data-i18n="form.documentsHint"></p>
+          <div class="doc-fields" id="doc-fields"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-i18n="form.situation"></legend>
+          <div class="field span-2"><span class="label" data-i18n="form.status"></span><div class="segmented segmented-wide" id="f-status" role="radiogroup"></div></div>
+          <div class="field span-2" id="block-reason-field"><label for="f-blockReason" data-i18n="form.blockReason"></label><input id="f-blockReason" name="blockReason"></div>
+          <div class="field span-2"><label for="f-notes" data-i18n="form.notes"></label><textarea id="f-notes" name="notes" rows="2"></textarea></div>
+        </fieldset>
+      </div>
+
+      <footer class="sheet-foot">
+        <p class="form-error" id="form-error" role="alert"></p>
+        <button class="btn btn-primary" type="submit" id="btn-save"><span data-i18n="form.save">Save driver</span></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="toast-zone" aria-live="polite" id="toasts"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
