@@ -21,6 +21,21 @@ const messages = {
     'hero.new': 'New driver',
     'hero.export': 'Export CSV',
 
+    'nav.routes': "Routes",
+    'list.routeFilter': "Route",
+    'list.allRoutes': "All routes",
+    'routes.title': "Routes",
+    'routes.subtitle': "Each driver is responsible for one route. SUM routes go to cities farther from the capital than Sumaré, CAM routes to cities closer to it. The number grows with the distance from the DC in Sumaré.",
+    'routes.km': "{km} km from the DC",
+    'routes.dc': "DC city",
+    'routes.noDriver': "No driver assigned",
+    'routes.showDrivers': "Show drivers on {code}",
+    'routes.legendSum': "SUM · farther from the capital",
+    'routes.legendCam': "CAM · closer to the capital",
+    'detail.route': "Route",
+    'form.route': "Route",
+    'form.routeHint': "Number = distance from the DC in Sumaré",
+
     'kpi.label': 'Registry summary',
     'kpi.total': 'Registered drivers',
     'kpi.cleared': 'Cleared for the gate',
@@ -168,7 +183,7 @@ const messages = {
     'footer.reset': 'Hold to reset sample data',
     'footer.by': 'Built by Celso Junior',
 
-    'csv.headers': 'Name;CPF;RG;Licence;Category;Phone;Carrier;Relationship;Plate;Brand;Model;Year;Vehicle type;CNH expiry;Toxicology expiry;CRLV expiry;RNTRC expiry;Insurance expiry;Induction expiry;Status;Clearance',
+    'csv.headers': 'Name;Route;Route city;CPF;RG;Licence;Category;Phone;Carrier;Relationship;Plate;Brand;Model;Year;Vehicle type;CNH expiry;Toxicology expiry;CRLV expiry;RNTRC expiry;Insurance expiry;Induction expiry;Status;Clearance',
   },
 
   pt: {
@@ -183,6 +198,21 @@ const messages = {
     'hero.subtitle': 'Cadastre motoristas e veículos, mantenha CNH e licenças em dia e saiba num olhar quem pode passar pela portaria hoje.',
     'hero.new': 'Novo motorista',
     'hero.export': 'Exportar CSV',
+
+    'nav.routes': "Rotas",
+    'list.routeFilter': "Rota",
+    'list.allRoutes': "Todas as rotas",
+    'routes.title': "Rotas",
+    'routes.subtitle': "Cada motorista é responsável por uma rota. As rotas SUM vão para cidades mais longe da capital do que Sumaré, e as CAM para cidades mais perto dela. O número cresce com a distância do CD em Sumaré.",
+    'routes.km': "{km} km do CD",
+    'routes.dc': "Cidade do CD",
+    'routes.noDriver': "Sem motorista",
+    'routes.showDrivers': "Ver motoristas da {code}",
+    'routes.legendSum': "SUM · mais longe da capital",
+    'routes.legendCam': "CAM · mais perto da capital",
+    'detail.route': "Rota",
+    'form.route': "Rota",
+    'form.routeHint': "Número = distância do CD em Sumaré",
 
     'kpi.label': 'Resumo do cadastro',
     'kpi.total': 'Motoristas cadastrados',
@@ -331,7 +361,7 @@ const messages = {
     'footer.reset': 'Segure para restaurar os dados de exemplo',
     'footer.by': 'Feito por Celso Junior',
 
-    'csv.headers': 'Nome;CPF;RG;CNH;Categoria;Telefone;Transportadora;Vínculo;Placa;Marca;Modelo;Ano;Tipo de veículo;Venc. CNH;Venc. toxicológico;Venc. CRLV;Venc. RNTRC;Venc. seguro;Venc. integração;Status;Liberação',
+    'csv.headers': 'Nome;Rota;Cidade da rota;CPF;RG;CNH;Categoria;Telefone;Transportadora;Vínculo;Placa;Marca;Modelo;Ano;Tipo de veículo;Venc. CNH;Venc. toxicológico;Venc. CRLV;Venc. RNTRC;Venc. seguro;Venc. integração;Status;Liberação',
   },
 
   fr: {
@@ -346,6 +376,21 @@ const messages = {
     'hero.subtitle': 'Enregistrez chauffeurs et véhicules, gardez permis et autorisations à jour, et voyez d\'un coup d\'œil qui peut passer la barrière aujourd\'hui.',
     'hero.new': 'Nouveau chauffeur',
     'hero.export': 'Exporter en CSV',
+
+    'nav.routes': "Tournées",
+    'list.routeFilter': "Tournée",
+    'list.allRoutes': "Toutes les tournées",
+    'routes.title': "Tournées",
+    'routes.subtitle': "Chaque chauffeur est responsable d'une tournée. Les tournées SUM desservent des villes plus éloignées de la capitale que Sumaré, les CAM des villes plus proches. Le numéro augmente avec la distance depuis l'entrepôt de Sumaré.",
+    'routes.km': "{km} km de l'entrepôt",
+    'routes.dc': "Ville de l'entrepôt",
+    'routes.noDriver': "Aucun chauffeur",
+    'routes.showDrivers': "Voir les chauffeurs de {code}",
+    'routes.legendSum': "SUM · plus loin de la capitale",
+    'routes.legendCam': "CAM · plus près de la capitale",
+    'detail.route': "Tournée",
+    'form.route': "Tournée",
+    'form.routeHint': "Numéro = distance depuis l'entrepôt de Sumaré",
 
     'kpi.label': 'Résumé du registre',
     'kpi.total': 'Chauffeurs enregistrés',
@@ -494,7 +539,7 @@ const messages = {
     'footer.reset': 'Maintenir pour restaurer les données d\'exemple',
     'footer.by': 'Réalisé par Celso Junior',
 
-    'csv.headers': 'Nom;CPF;RG;Permis;Catégorie;Téléphone;Transporteur;Lien;Plaque;Marque;Modèle;Année;Type de véhicule;Exp. permis;Exp. toxicologique;Exp. CRLV;Exp. RNTRC;Exp. assurance;Exp. formation;Statut;Autorisation',
+    'csv.headers': 'Nom;Tournée;Ville de la tournée;CPF;RG;Permis;Catégorie;Téléphone;Transporteur;Lien;Plaque;Marque;Modèle;Année;Type de véhicule;Exp. permis;Exp. toxicologique;Exp. CRLV;Exp. RNTRC;Exp. assurance;Exp. formation;Statut;Autorisation',
   },
 };
 

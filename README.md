@@ -41,8 +41,15 @@ So I built a registry around that one decision. Every driver has their data, veh
 **Registry**
 - Full driver record: name, CPF, RG, licence (CNH) number and category, phone, carrier, relationship with the DC (carrier driver, owner-operator, own fleet)
 - Vehicle: plate (old `ABC-1234` and Mercosul `ABC1D23`), brand, model, model year and type (van, VUC, 3/4, toco, truck, semi-trailer)
+- Route the driver is responsible for (SUM / CAM codes, see below)
 - Status: active, inactive or blocked (a block always needs a reason)
 - Notes and gate entry history for each driver
+
+**Routes**
+- 24 routes to cities in the interior of São Paulo state, coded **SUM** or **CAM** plus a number (SUM01, CAM01…)
+- The codes are calculated from the cities' coordinates, not typed by hand (rule below)
+- Routes board: each route with its city, distance from the DC and the driver(s) on it, with a status dot. Tap a route to filter the driver list by it
+- Route filter and route search in the driver list (`cam01` or `campinas` both work)
 
 **Documents and expiry**
 - Six documents per driver: licence, toxicology exam, vehicle licensing (CRLV), ANTT registration (RNTRC), cargo insurance and the DC safety induction
@@ -83,6 +90,9 @@ All of them are plain JS/CSS (`js/motion.js`) and turn off with the system's "re
   <img src="docs/list-dark.png" alt="Driver list in dark mode" width="49%">
 </p>
 <p align="center">
+  <img src="docs/routes.png" alt="Routes board with SUM and CAM routes" width="900">
+</p>
+<p align="center">
   <img src="docs/detail.png" alt="Driver card with the reason for a pending clearance" width="900">
 </p>
 
@@ -115,7 +125,32 @@ The order matters, so it's checked like this:
 | 3/4, toco, truck | C |
 | Semi-trailer (carreta) | E |
 
-### 3. CPF check digits
+### 3. Route codes (SUM / CAM)
+
+The DC is in Sumaré, and this is the naming we use:
+
+- **SUM** = the city is *farther* from the capital (São Paulo) than Sumaré is. Sumaré itself is SUM.
+- **CAM** = the city is *closer* to the capital than Sumaré is.
+- The **number** grows with the distance from Sumaré, counted separately for each prefix.
+
+So Sumaré is **SUM01** and Campinas is **CAM01**. `js/routes.js` calculates it with the straight-line distance (haversine) between the coordinates, which means adding a city to the list puts it in the right place and renumbers the rest.
+
+| SUM | City | km from DC | | CAM | City | km from DC |
+|---|---|---|---|---|---|---|
+| SUM01 | Sumaré | 0 | | CAM01 | Campinas | 23 |
+| SUM02 | Nova Odessa | 6 | | CAM02 | Indaiatuba | 30 |
+| SUM03 | Americana | 12 | | CAM03 | Jaguariúna | 32 |
+| SUM04 | Santa Bárbara d'Oeste | 17 | | CAM04 | Valinhos | 32 |
+| SUM05 | Capivari | 31 | | CAM05 | Vinhedo | 37 |
+| SUM06 | Limeira | 32 | | CAM06 | Salto | 42 |
+| SUM07 | Piracicaba | 41 | | CAM07 | Louveira | 44 |
+| SUM08 | Araras | 53 | | CAM08 | Itatiba | 48 |
+| SUM09 | Mogi Mirim | 54 | | CAM09 | Itu | 49 |
+| SUM10 | Rio Claro | 55 | | CAM10 | Jundiaí | 56 |
+| SUM11 | São Carlos | 110 | | CAM11 | Bragança Paulista | 76 |
+| SUM12 | Ribeirão Preto | 192 | | CAM12 | Atibaia | 80 |
+
+### 4. CPF check digits
 
 The last two digits of a CPF are calculated from the first nine: a weighted sum (weights 10 → 2, then 11 → 2), times 10, mod 11 (10 becomes 0). It's a cheap way to catch a typo before it goes into the registry.
 
@@ -141,12 +176,14 @@ driver-registry/
 │   └── style.css       # Design tokens, light/dark, components, responsive rules
 ├── js/
 │   ├── rules.js        # Business rules: CPF/plate validation, documents, clearance, search, CSV
+│   ├── routes.js       # Cities, distances and the SUM/CAM route codes
 │   ├── sample-data.js  # 14 fictional drivers, dates relative to today
 │   ├── i18n.js         # EN / PT / FR texts and the t() helper
 │   ├── motion.js       # Rolling numbers, hold to confirm, drawn check, delete that closes
 │   └── app.js          # Screen: rendering, events, form, language switch, localStorage
 ├── tests/
 │   ├── rules.test.js   # Unit tests for the rules (node:test)
+│   ├── routes.test.js  # SUM/CAM naming rule and numbering
 │   └── i18n.test.js    # No language missing a text or a placeholder
 ├── docs/               # Screenshots for this README
 ├── package.json
@@ -193,6 +230,7 @@ npm test
 ## Next steps
 
 - [ ] Upload a photo/PDF of each document
+- [ ] Real road distance and a map for each route
 - [ ] Dock scheduling linked to the gate entry
 - [ ] Alert by e-mail or WhatsApp to the carrier when a document is about to expire
 - [ ] Import drivers from a CSV sent by the carrier
@@ -203,7 +241,7 @@ npm test
 
 ## 🇧🇷 Resumo em português
 
-Sistema de cadastro de motoristas para um centro de distribuição. Guarda os dados do motorista (nome, CPF, RG, CNH e categoria, telefone, transportadora, vínculo), do veículo (placa antiga ou Mercosul, marca, modelo, ano e tipo) e os vencimentos dos documentos: CNH, exame toxicológico, CRLV, RNTRC, seguro de carga e integração de segurança do CD. Para cada motorista o sistema responde se ele está **liberado, liberado com atenção, pendente, bloqueado ou inativo**, sempre mostrando o motivo, e confere se a categoria da CNH cobre o veículo. Tem lista de vencimentos dos próximos 60 dias, registro de entrada na portaria, busca, filtros, exportação para CSV, validação de CPF com dígito verificador, modo claro e escuro e troca de idioma entre português, inglês e francês. Feito com HTML, CSS e JavaScript puro, com testes. Todos os dados são fictícios.
+Sistema de cadastro de motoristas para um centro de distribuição. Guarda os dados do motorista (nome, CPF, RG, CNH e categoria, telefone, transportadora, vínculo), do veículo (placa antiga ou Mercosul, marca, modelo, ano e tipo), a rota pela qual ele é responsável e os vencimentos dos documentos: CNH, exame toxicológico, CRLV, RNTRC, seguro de carga e integração de segurança do CD. Para cada motorista o sistema responde se ele está **liberado, liberado com atenção, pendente, bloqueado ou inativo**, sempre mostrando o motivo, e confere se a categoria da CNH cobre o veículo. As rotas seguem a nomenclatura SUM/CAM: SUM para cidades mais longe da capital do que Sumaré e CAM para as mais perto, com o número crescendo conforme a distância do CD em Sumaré (Sumaré = SUM01, Campinas = CAM01). Tem lista de vencimentos dos próximos 60 dias, registro de entrada na portaria, busca, filtros, exportação para CSV, validação de CPF com dígito verificador, modo claro e escuro e troca de idioma entre português, inglês e francês. Feito com HTML, CSS e JavaScript puro, com testes. Todos os dados são fictícios.
 
 ---
 

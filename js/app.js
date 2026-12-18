@@ -10,16 +10,18 @@ import {
 } from './rules.js';
 import { LANGUAGES, t, setLanguage, getLanguage, getLocale, detectLanguage } from './i18n.js';
 import { sampleDrivers } from './sample-data.js';
+import { ROUTES, DC_CITY, findRoute } from './routes.js';
 import { rollNumber, holdToConfirm, collapseOut, CHECK_SVG } from './motion.js';
 
-const STORAGE_KEY = 'driver-registry:v1';
+// v2: drivers now have a route. Old saves (without it) start from the sample again.
+const STORAGE_KEY = 'driver-registry:v2';
 const LANG_KEY = 'driver-registry:lang';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
 const state = {
   drivers: load(),
-  filter: { level: 'all', vehicle: 'all', query: '' },
+  filter: { level: 'all', vehicle: 'all', route: 'all', query: '' },
   openId: null,
   editingId: null,
 };
@@ -103,6 +105,19 @@ function toast(message, withCheck = false) {
   }, 2600);
 }
 
+function routeOptions() {
+  return ['SUM', 'CAM'].map((prefix) => `
+    <optgroup label="${t(prefix === 'SUM' ? 'routes.legendSum' : 'routes.legendCam')}">
+      ${ROUTES.filter((r) => r.prefix === prefix).map((r) => `<option value="${r.code}">${r.code} · ${escapeHTML(r.city)}</option>`).join('')}
+    </optgroup>`).join('');
+}
+
+function routeTag(code) {
+  const route = findRoute(code);
+  if (!route) return '';
+  return `<span class="route-tag ${route.prefix.toLowerCase()}" title="${escapeHTML(route.city)}">${route.code}</span>`;
+}
+
 // ---------------------------------------------------------------------------
 // Static texts (data-i18n attributes)
 // ---------------------------------------------------------------------------
@@ -125,6 +140,12 @@ function applyTexts() {
   vehicleFilter.innerHTML = `<option value="all">${t('list.allVehicles')}</option>` +
     Object.keys(VEHICLE_TYPES).map((type) => `<option value="${type}">${t(`vehicle.${type}`)}</option>`).join('');
   vehicleFilter.value = state.filter.vehicle;
+
+  // Route filter and form select, grouped by prefix
+  const routeFilter = $('#route-filter');
+  routeFilter.innerHTML = `<option value="all">${t('list.allRoutes')}</option>` + routeOptions();
+  routeFilter.value = state.filter.route;
+  $('#f-route').innerHTML = `<option value="">${t('form.select')}</option>` + routeOptions();
 
   // Form selects
   $('#f-cnhCategory').innerHTML = `<option value="">${t('form.select')}</option>` + CNH_CATEGORIES.map((c) => `<option>${c}</option>`).join('');
@@ -173,6 +194,7 @@ function visibleDrivers() {
   return state.drivers
     .filter((d) => LEVEL_FILTERS[level](clearance(d).level))
     .filter((d) => vehicle === 'all' || d.vehicle.type === vehicle)
+    .filter((d) => state.filter.route === 'all' || d.route === state.filter.route)
     .filter((d) => matchesSearch(d, query))
     .sort((a, b) => a.name.localeCompare(b.name, getLocale()));
 }
@@ -187,7 +209,7 @@ function driverRow(driver) {
         <span class="avatar" style="--avatar:${avatarColor(driver.name)}" aria-hidden="true">${escapeHTML(initials(driver.name))}</span>
         <span class="row-main">
           <span class="row-title">${escapeHTML(driver.name)}</span>
-          <span class="row-sub">${escapeHTML(driver.carrier)} · CPF ${escapeHTML(maskCPF(driver.cpf))}</span>
+          <span class="row-sub">${routeTag(driver.route)} ${escapeHTML(findRoute(driver.route)?.city || '')} · ${escapeHTML(driver.carrier)} · CPF ${escapeHTML(maskCPF(driver.cpf))}</span>
         </span>
         <span class="row-vehicle">
           ${plateHTML(driver.vehicle.plate)}
@@ -232,8 +254,35 @@ function renderExpiries() {
   $('#expiry-empty').hidden = items.length > 0;
 }
 
+// Two columns (SUM and CAM), each route a row with who is responsible for it.
+function renderRoutes() {
+  $('#route-board').innerHTML = ['SUM', 'CAM'].map((prefix) => `
+    <ul class="group-list route-list">
+      ${ROUTES.filter((r) => r.prefix === prefix).map((route) => {
+        const drivers = state.drivers.filter((d) => d.route === route.code);
+        const names = drivers.map((d) => {
+          const { level } = clearance(d);
+          return `<span class="route-driver"><span class="dot ${level}" aria-hidden="true"></span>${escapeHTML(d.name.split(' ').slice(0, 2).join(' '))}<span class="sr-only"> (${t(`level.${level}`)})</span></span>`;
+        }).join('');
+        const km = route.city === DC_CITY.name ? t('routes.dc') : t('routes.km', { km: route.kmFromDC });
+        return `
+          <li>
+            <button type="button" class="route-row" data-route="${route.code}" aria-label="${t('routes.showDrivers', { code: route.code })}">
+              <span class="route-tag ${prefix.toLowerCase()}">${route.code}</span>
+              <span class="row-main">
+                <span class="row-title">${escapeHTML(route.city)}</span>
+                <span class="row-sub">${km}</span>
+              </span>
+              <span class="route-drivers">${names || `<span class="route-empty">${t('routes.noDriver')}</span>`}</span>
+            </button>
+          </li>`;
+      }).join('')}
+    </ul>`).join('');
+}
+
 function renderAll() {
   renderKPIs();
+  renderRoutes();
   renderChips();
   renderList();
   renderExpiries();
@@ -267,7 +316,7 @@ function renderDetail(id, { justEntered = false } = {}) {
       </button>
       <span class="avatar" style="--avatar:${avatarColor(driver.name)}" aria-hidden="true">${escapeHTML(initials(driver.name))}</span>
       <h2 id="detail-name">${escapeHTML(driver.name)}</h2>
-      <p>${escapeHTML(driver.carrier)} · ${t(`bond.${driver.bond}`)}</p>
+      <p>${routeTag(driver.route)} ${escapeHTML(findRoute(driver.route)?.city || '')} · ${escapeHTML(driver.carrier)}</p>
       <span class="pill ${result.level}">${t(`level.${result.level}`)}</span>
     </div>
 
@@ -296,6 +345,7 @@ function renderDetail(id, { justEntered = false } = {}) {
     <section class="detail-group">
       <h3>${t('detail.vehicle')}</h3>
       <ul class="kv">
+        ${kv(t('detail.route'), `${routeTag(driver.route)} ${escapeHTML(findRoute(driver.route)?.city || '—')}`)}
         ${kv(t('detail.plate'), plateHTML(driver.vehicle.plate))}
         ${kv(t('detail.model'), `${escapeHTML(driver.vehicle.brand)} ${escapeHTML(driver.vehicle.model)}`)}
         ${kv(t('detail.year'), escapeHTML(driver.vehicle.year), 'tabular')}
@@ -410,6 +460,7 @@ function openForm(id = null, { status } = {}) {
     f.phone.value = formatPhone(driver.phone);
     f.carrier.value = driver.carrier;
     f.bond.value = driver.bond;
+    f.route.value = driver.route || '';
     f.plate.value = formatPlate(driver.vehicle.plate);
     f.vehicleType.value = driver.vehicle.type;
     f.brand.value = driver.vehicle.brand;
@@ -442,6 +493,7 @@ function readForm() {
     phone: onlyDigits(f.phone.value),
     carrier: f.carrier.value.trim(),
     bond: f.bond.value,
+    route: f.route.value,
     vehicle: {
       plate: normalizePlate(f.plate.value),
       type: f.vehicleType.value,
@@ -565,6 +617,21 @@ function bindEvents() {
       state.filter.query = event.target.value;
       renderList();
     }, 120);
+  });
+  $('#route-filter').addEventListener('change', (event) => {
+    state.filter.route = event.target.value;
+    renderList();
+  });
+  // Tapping a route filters the driver list by it
+  $('#route-board').addEventListener('click', (event) => {
+    const row = event.target.closest('[data-route]');
+    if (!row) return;
+    state.filter.route = row.dataset.route;
+    state.filter.level = 'all';
+    $('#route-filter').value = row.dataset.route;
+    renderChips();
+    renderList();
+    $('#drivers').scrollIntoView({ behavior: 'smooth' });
   });
   $('#vehicle-filter').addEventListener('change', (event) => {
     state.filter.vehicle = event.target.value;

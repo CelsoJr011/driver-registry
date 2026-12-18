@@ -2,6 +2,8 @@
 // Everything here is a pure function (no DOM, no localStorage), so it can be
 // tested with node:test and reused if the screen is ever rewritten.
 
+import { findRoute } from './routes.js';
+
 export const DAY = 24 * 60 * 60 * 1000;
 
 // A document expiring in this many days (or less) shows up as "attention".
@@ -274,6 +276,7 @@ export function validateDriver(driver, allDrivers = [], today = new Date()) {
   if (!onlyDigits(driver.phone)) errors.phone = 'required';
   else if (onlyDigits(driver.phone).length < 10) errors.phone = 'invalid';
   if (!driver.carrier?.trim()) errors.carrier = 'required';
+  if (!findRoute(driver.route)) errors.route = 'required';
 
   const v = driver.vehicle || {};
   if (!normalizePlate(v.plate)) errors.plate = 'required';
@@ -335,7 +338,7 @@ export function matchesSearch(driver, query) {
   if (!q) return true;
   const qDigits = onlyDigits(q);
   const haystack = normalizeText(
-    [driver.name, driver.carrier, driver.vehicle?.brand, driver.vehicle?.model, driver.vehicle?.plate].join(' '),
+    [driver.name, driver.carrier, driver.vehicle?.brand, driver.vehicle?.model, driver.vehicle?.plate, driver.route, findRoute(driver.route)?.city].join(' '),
   );
   if (haystack.includes(q)) return true;
   if (normalizePlate(driver.vehicle?.plate).includes(normalizePlate(q)) && normalizePlate(q).length >= 3) return true;
@@ -350,7 +353,7 @@ export function toCSV(drivers, headers, today = new Date()) {
     return /[";\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
   const rows = drivers.map((d) => [
-    d.name, formatCPF(d.cpf), d.rg, d.cnhNumber, d.cnhCategory, formatPhone(d.phone), d.carrier, d.bond,
+    d.name, d.route || '', findRoute(d.route)?.city || '', formatCPF(d.cpf), d.rg, d.cnhNumber, d.cnhCategory, formatPhone(d.phone), d.carrier, d.bond,
     formatPlate(d.vehicle.plate), d.vehicle.brand, d.vehicle.model, d.vehicle.year, d.vehicle.type,
     ...DOCUMENTS.map((doc) => d.documents?.[doc] || ''),
     d.status, clearance(d, today).level,

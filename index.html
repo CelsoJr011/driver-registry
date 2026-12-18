@@ -21,6 +21,7 @@
       </a>
       <nav class="nav-links">
         <a href="#drivers" data-i18n="nav.drivers">Drivers</a>
+        <a href="#routes" data-i18n="nav.routes">Routes</a>
         <a href="#expiries" data-i18n="nav.expiries">Expiries</a>
       </nav>
       <div class="segmented" role="group" data-i18n-aria="nav.language" aria-label="Language" id="lang-switch"></div>
@@ -75,6 +76,7 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <input type="search" id="search" autocomplete="off" data-i18n-placeholder="list.search" data-i18n-aria="list.search">
           </label>
+          <select id="route-filter" class="select" data-i18n-aria="list.routeFilter"></select>
           <select id="vehicle-filter" class="select" data-i18n-aria="list.vehicleFilter"></select>
         </div>
 
@@ -86,8 +88,23 @@
       </div>
     </section>
 
+    <!-- Routes -->
+    <section class="section" id="routes">
+      <div class="section-inner reveal">
+        <div class="section-head">
+          <h2 data-i18n="routes.title">Routes</h2>
+          <p data-i18n="routes.subtitle"></p>
+        </div>
+        <div class="route-legend">
+          <span class="route-tag sum" data-i18n="routes.legendSum"></span>
+          <span class="route-tag cam" data-i18n="routes.legendCam"></span>
+        </div>
+        <div class="route-columns" id="route-board"></div>
+      </div>
+    </section>
+
     <!-- Expiries -->
-    <section class="section" id="expiries">
+    <section class="section alt" id="expiries">
       <div class="section-inner reveal">
         <div class="section-head">
           <h2 data-i18n="expiries.title">Coming up</h2>
@@ -133,7 +150,8 @@
           <div class="field"><label for="f-cnhCategory" data-i18n="form.cnhCategory"></label><select id="f-cnhCategory" name="cnhCategory"></select></div>
           <div class="field"><label for="f-phone" data-i18n="form.phone"></label><input id="f-phone" name="phone" inputmode="tel" placeholder="(19) 99999-9999"></div>
           <div class="field"><label for="f-carrier" data-i18n="form.carrier"></label><input id="f-carrier" name="carrier" list="carrier-options"></div>
-          <div class="field span-2"><label for="f-bond" data-i18n="form.bond"></label><select id="f-bond" name="bond"></select></div>
+          <div class="field"><label for="f-bond" data-i18n="form.bond"></label><select id="f-bond" name="bond"></select></div>
+          <div class="field"><label for="f-route" data-i18n="form.route"></label><select id="f-route" name="route"></select><small class="hint" data-i18n="form.routeHint"></small></div>
           <datalist id="carrier-options"></datalist>
         </fieldset>
 

@@ -19,6 +19,7 @@ const baseDriver = () => ({
   phone: '19987421156',
   carrier: 'Transportadora Teste',
   bond: 'carrier',
+  route: 'SUM01',
   vehicle: { plate: 'ABC1D23', brand: 'Volvo', model: 'FH', year: 2022, type: 'carreta' },
   documents: {
     cnh: '2028-01-01', toxicology: '2027-06-01', crlv: '2027-03-01',
@@ -172,6 +173,17 @@ test('validation: licence category must cover the vehicle', () => {
   const d = baseDriver();
   d.cnhCategory = 'B';
   assert.equal(validateDriver(d, [], TODAY).vehicleType, 'category');
+});
+
+test('validation: route must be one of the known routes', () => {
+  assert.equal(validateDriver({ ...baseDriver(), route: '' }, [], TODAY).route, 'required');
+  assert.equal(validateDriver({ ...baseDriver(), route: 'XYZ99' }, [], TODAY).route, 'required');
+});
+
+test('search: finds by route code and route city', () => {
+  const d = { ...baseDriver(), route: 'CAM01' };
+  assert.ok(matchesSearch(d, 'cam01'));
+  assert.ok(matchesSearch(d, 'campinas'));
 });
 
 test('search: accents, plate and CPF digits', () => {
